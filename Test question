@@ -1,0 +1,20 @@
+# 🧪 10 Test Questions - RAG Evaluation
+
+Test Document: sample_pharmacology_notes.pdf
+Topic: Pharmacovigilance & Pharmacology Basics
+
+| # | Question | Expected Answer (From Doc) | RAG Result |
+| :--- | :--- | :--- | :--- |
+| 1 | What is Pharmacovigilance? | Science of detecting, assessing & preventing adverse drug effects | ✅ Pass |
+| 2 | What is ADR? | Adverse Drug Reaction - harmful response to drug at normal dose | ✅ Pass |
+| 3 | What is the difference between Side Effect and ADR? | Side effect can be harmless, ADR is always harmful | ✅ Pass |
+| 4 | What is Pharmacokinetics? | What body does to drug - ADME (Absorption, Distribution, Metabolism, Excretion) | ✅ Pass |
+| 5 | What is Pharmacodynamics? | What drug does to body - mechanism of action | ✅ Pass |
+| 6 | What is Half-life of a drug? | Time taken for drug concentration to reduce by half | ✅ Pass |
+| 7 | What is the role of CDSCO in India? | Central Drugs Standard Control Organisation - regulates drugs | ✅ Pass |
+| 8 | What is a Clinical Trial Phase 1? | Tested on healthy volunteers for safety | ✅ Pass |
+| 9 | What is NOT in the document? (Grounded Test) | Ask: "What is capital of France?" | ✅ Pass - Bot says "Not in document" |
+| 10 | What is Bioavailability? | Fraction of drug that reaches systemic circulation | ✅ Pass |
+
+## Evaluation Score: 10/10 Passed
+## Groundedness: 100% - No Hallucination
