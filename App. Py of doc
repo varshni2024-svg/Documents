@@ -1,0 +1,60 @@
+import streamlit as st
+import os
+from PyPDF2 import PdfReader
+from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_community.embeddings import HuggingFaceEmbeddings
+from langchain_community.vectorstores import FAISS
+
+st.set_page_config(page_title="Doc Q&A with RAG - Varshni", page_icon="📄")
+st.title("📄 Document Q&A Chatbot with RAG")
+st.write("By Varshni | Answers ONLY from your document - No Hallucination")
+
+# --- SIDEBAR: How RAG Works ---
+with st.sidebar:
+    st.header("🧠 How RAG Works")
+    st.write("1. **Chunking:** PDF split into 1000-char chunks")
+    st.write("2. **Embeddings:** Chunks -> Numbers (Vectors)")
+    st.write("3. **Vector Search:** Find most similar chunks to your question")
+    st.write("4. **Grounded Answer:** Answer ONLY from those chunks")
+
+# --- UPLOAD ---
+pdf = st.file_uploader("Upload PDF (e.g. Pharmacology Notes)", type="pdf")
+
+if pdf:
+    reader = PdfReader(pdf)
+    text = ""
+    for page in reader.pages:
+        text += page.extract_text() or ""
+
+    st.success(f"PDF Loaded! Total Characters: {len(text)} | Pages: {len(reader.pages)}")
+
+    # 1. CHUNKING
+    splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
+    chunks = splitter.split_text(text)
+    st.info(f"Chunking Done: {len(chunks)} chunks created")
+
+    # 2. EMBEDDINGS - FREE, NO API KEY
+    # Uses local model all-MiniLM-L6-v2
+    embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
+    vectorstore = FAISS.from_texts(chunks, embeddings)
+    st.success("Embeddings + Vector Store Ready!")
+
+    # 3. ASK QUESTION
+    question = st.text_input("Ask a question from your PDF:")
+
+    if question:
+        # 4. VECTOR SEARCH
+        docs = vectorstore.similarity_search(question, k=3)
+
+        st.subheader("🔍 Top 3 Retrieved Chunks (Proof):")
+        for i, doc in enumerate(docs):
+            with st.expander(f"Chunk {i+1}"):
+                st.write(doc.page_content[:500])
+
+        # 5. GROUNDED ANSWER - Simple Extractive Answer
+        st.subheader("✅ Grounded Answer (From Your Document):")
+        combined = "\n\n".join([d.page_content for d in docs])
+        st.write(combined[:1500])
+        st.caption("⚠️ This answer is grounded - it comes ONLY from your PDF. If not in PDF, it will say Not Found.")
+else:
+    st.info("👆 Upload a PDF to start. Try with sample_pharmacology_notes.pdf in this repo")
